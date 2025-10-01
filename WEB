@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Charcoal Art Gallery</title>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700&display=swap" rel="stylesheet" />
+  
+<section class="gallery-section" id="gallery">
+  <h2 class="section-title">CHARCOAL ART</h2>
+</section>
+
+  <style>
+    body {
+      margin:0;
+      padding:0;
+      font-family:'Montserrat',sans-serif;
+      background:#121212;
+      color:#fff;
+      overflow-x:hidden;
+    }
+    .hero-section{
+      height:100vh;
+      position:relative;
+      overflow:hidden;
+    }
+    .slideshow-container{
+      position:relative;
+      width:100%;
+      height:100%;
+    }
+    .slide{
+      display:none;
+      width:100%;
+      height:100%;
+      align-items:center;
+      justify-content:center;
+      flex-direction:column;
+      position:absolute;
+      top:0;
+      left:0;
+    }
+    .slide.active{
+      display:flex;
+      animation:slideEnter 1s ease;
+      z-index:2;
+    }
+    @keyframes slideEnter{
+      0%{opacity:0; transform:scale(0.85);}
+      100%{opacity:1; transform:scale(1);}
+    }
+    .hero-img{
+      width:300px;
+      height:400px;
+      object-fit:cover;
+      border-radius:12px;
+      box-shadow:0 20px 40px rgba(0,0,0,0.6);
+      margin-bottom:20px;
+      animation:portraitGlow 3s ease-in-out infinite,portraitFloat 4s ease-in-out infinite;
+    }
+    @keyframes portraitGlow{
+      0%,100%{box-shadow:0 20px 40px rgba(0,0,0,0.5),0 0 20px rgba(192,192,192,0.1);}
+      50%{box-shadow:0 25px 50px rgba(0,0,0,0.6),0 0 30px rgba(192,192,192,0.2);}
+    }
+    @keyframes portraitFloat{
+      0%,100%{transform:translateY(0) rotate(0);}
+      25%{transform:translateY(-10px) rotate(1deg);}
+      50%{transform:translateY(-5px) rotate(0);}
+      75%{transform:translateY(-15px) rotate(-1deg);}
+    }
+    .slide-name{
+      font-size:36px;
+      font-weight:700;
+    }
+    .nav-dots{
+      position:absolute;
+      bottom:20px;
+      left:50%;
+      transform:translateX(-50%);
+      display:flex;
+      gap:10px;
+      z-index:10;
+    }
+    .dot{
+      width:12px;
+      height:12px;
+      border-radius:50%;
+      background:rgba(255,255,255,0.4);
+      cursor:pointer;
+      transition:background 0.3s, transform 0.3s;
+    }
+    .dot.active{
+      background:#fff;
+      transform:scale(1.2);
+    }
+    .gallery-section{
+      padding:60px 20px;
+    }
+    .section-title{
+      text-align:center;
+      font-size:22px;
+      font-weight:700;
+      margin-bottom:6px;
+    }
+    .gallery-grid{
+      display:grid;
+      grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+      gap:10px;
+      max-width:500px;
+      margin:0 auto;
+    }
+    .gallery-item{
+      text-align:center;
+      cursor:pointer;
+      transition:transform 0.3s;
+    }
+    .gallery-item:hover{transform:translateY(-5px);}
+    .gallery-image{
+      width:100%;
+      height:250px;
+      border-radius:12px;
+      object-fit:cover;
+      margin-bottom:10px;
+      box-shadow:0 10px 25px rgba(0,0,0,0.4);
+    }
+    .gallery-name{font-weight:600;font-size:16px;}
+    .person-page{
+      display:none;
+      padding:60px 20px;
+      min-height:100vh;
+      text-align:center;
+    }
+    .person-page.active{display:block;}
+    .person-img{
+      width:400px;
+      height:500px;
+      object-fit:cover;
+      border-radius:12px;
+      box-shadow:0 20px 40px rgba(0,0,0,0.5);
+      margin:20px auto;
+    }
+    .back-button{
+      margin-top:20px;
+      padding:10px 20px;
+      font-weight:600;
+      border:none;
+      border-radius:6px;
+      background:#c0c0c0;
+      cursor:pointer;
+      transition:background 0.3s ease;
+    }
+    .back-button:hover{background:#fff;}
+  </style>
+</head>
+<body>
+
+  <!-- Hero Section -->
+  <section class="hero-section" id="hero">
+    <div class="slideshow-container" id="heroSlides"></div>
+    <div class="nav-dots" id="navDots"></div>
+  </section>
+
+  <!-- Gallery Section -->
+  <section class="gallery-section" id="gallery">
+    <h2 class="section-title">Portrait Gallery</h2>
+    <div class="gallery-grid" id="galleryGrid"></div>
+  </section>
+
+  <!-- Person Pages -->
+  <div id="personPages"></div>
+
+  <script>
+    // First 4 hero images (replace "MY REPLACEMENT IMAGE" with your actual URLs)
+    const heroPortraits = [
+      { name:"Rajinikanth", img:"https://i.pinimg.com/1200x/75/1e/a0/751ea0a12c046635e978464eae11f184.jpg" },
+      { name:"Vijay", img:"https://i.pinimg.com/1200x/95/94/ed/9594ed6edfbcf839b8744f3b4ae6380f.jpg" },
+      { name:"Virat Kohli", img:"https://i.pinimg.com/1200x/ee/c7/50/eec750bd8844a1fb27ee8b6d87aded83.jpg" },
+      { name:"MS Dhoni", img:"https://i.pinimg.com/originals/ba/a9/04/baa90428801ba0a53b97fafddc73a7ad.jpg" }
+    ];
+
+    // 35 total person images (replace URLs with your own)
+    const allPortraits = [
+      { name:"Rajinikanth", img:"https://i.pinimg.com/1200x/75/1e/a0/751ea0a12c046635e978464eae11f184.jpg" },
+      { name:"Vijay", img:"https://i.pinimg.com/1200x/95/94/ed/9594ed6edfbcf839b8744f3b4ae6380f.jpg" },
+      { name:"Virat Kohli", img:"https://i.pinimg.com/1200x/ee/c7/50/eec750bd8844a1fb27ee8b6d87aded83.jpg" },
+      { name:"MS Dhoni", img:"https://i.pinimg.com/originals/ba/a9/04/baa90428801ba0a53b97fafddc73a7ad.jpg" },
+      { name:"Vijay Sethupathi", img:"https://i.pinimg.com/1200x/1d/5e/58/1d5e58c63ad4bbf8261734db40d3f0dc.jpg" },
+      { name:"SK", img:"https://i.pinimg.com/1200x/f5/74/48/f57448d39fb110a7d0b1e32cede0fec2.jpg" },
+      { name:"Karthik", img:"https://i.pinimg.com/1200x/b6/b9/a9/b6b9a97a92dcbeff6ce4b0ed82e408ec.jpg" },
+      { name:"Suriya", img:"https://i.pinimg.com/1200x/6e/36/b7/6e36b7bc84ea8c384f9a84da8e299271.jpg" },
+      { name:"Pradeep", img:"https://i.pinimg.com/1200x/e1/bc/ac/e1bcac2ed26bacd166269b7bb85b5fd7.jpg" },
+      { name:"Vikram", img:"https://i.pinimg.com/1200x/c6/9e/d1/c69ed19666cbbc5ee1e42d4829c834b0.jpg" },
+      { name:"Kamal", img:"https://i.pinimg.com/1200x/28/1f/e4/281fe45bb02cf035e8a2c239d08dae96.jpg" },
+      { name:"Simbu", img:"https://i.pinimg.com/1200x/7e/22/b0/7e22b0f5cbf86dfaf9633abf4438e612.jpg" },
+      { name:"Dhanush", img:"https://i.pinimg.com/1200x/5b/62/96/5b62965024838a27f635b7a9db3c212f.jpg" },
+      { name:"Ajith", img:"https://i.pinimg.com/1200x/a3/b9/03/a3b903996d3e7edd1c3a1d816ab2d5cc.jpg" },
+      { name:"GV Prakash", img:"https://i.pinimg.com/1200x/dc/04/c6/dc04c6bc53f91e5281b9c6c72f882dc6.jpg" },
+      { name:"Sidharth", img:"https://i.pinimg.com/1200x/a8/8d/fe/a88dfe24f24150113bb6b854ac8656cc.jpg" },
+      { name:"Sachin Tendulkar", img:"https://i.pinimg.com/1200x/64/1b/cd/641bcde2a6549f9bbd9e626ecf41d0d2.jpg" },
+      { name:"Ronaldo", img:"https://i.pinimg.com/1200x/ab/9d/9a/ab9d9a5080eca0d13301a7bf01f52100.jpg" },
+      { name:"PV Sindhu", img:"https://i.pinimg.com/1200x/3b/27/c4/3b27c411a9ee7c6c94c31d10a52d2e46.jpg" },
+      { name:"Sai Pallavi", img:"https://i.pinimg.com/1200x/2b/3a/e4/2b3ae49eac284c32f4c402f9b17776d3.jpg" },
+      { name:"Samantha", img:"https://i.pinimg.com/1200x/6b/da/3a/6bda3a4564947c8f1b97dcc54198508f.jpg" },
+      { name:"Nayanthara", img:"https://i.pinimg.com/1200x/3a/ab/59/3aab598750f1ce47baabaa21a549df6b.jpg" },
+      { name:"Keerthi Suresh", img:"https://i.pinimg.com/1200x/e6/49/47/e64947a8df46907404d2416f182b7adf.jpg" },
+      { name:"Nazriya", img:"https://i.pinimg.com/1200x/98/0c/30/980c302d76b0f38dc9b8ddc9434d7b30.jpg" },
+      { name:"Rashmika", img:"https://i.pinimg.com/1200x/32/5c/da/325cda156e94163f28048e219e7935e6.jpg " },
+      { name:"Trisha", img:"https://i.pinimg.com/1200x/e0/95/4b/e0954b4268fd7eadca363cec4857f661.jpg" },
+      { name:"Aishwarya Rai", img:"https://i.pinimg.com/1200x/37/c6/09/37c609073c668e55b5e408961feb7172.jpg" },
+      { name:"Priyanka Chopra", img:"https://i.pinimg.com/1200x/90/26/a8/9026a84500c9835f3ccf24f8ff8e6124.jpg" },
+      { name:"Deepika Padukone", img:"https://i.pinimg.com/1200x/e3/7b/41/e37b4175d5aee246d458b3dcd9fee522.jpg" },
+      { name:"Alia Bhatt", img:"https://i.pinimg.com/1200x/de/8d/55/de8d553164d01b9bf404add9955a9d76.jpg" }
+    ];
+
+    // Hero slideshow
+    let slideIndex = 0;
+    function generateHeroSlides(){
+      const heroContainer = document.getElementById("heroSlides");
+      const dotsContainer = document.getElementById("navDots");
+      heroPortraits.forEach((p,i)=>{
+        const slide = document.createElement("div");
+        slide.className = "slide" + (i===0?" active":"");
+        slide.innerHTML = `<img src="${p.img}" class="hero-img" alt="${p.name}"><div class="slide-name">${p.name}</div>`;
+        heroContainer.appendChild(slide);
+        const dot = document.createElement("span");
+        dot.className = "dot"+(i===0?" active":"");
+        dot.onclick = ()=>showSlide(i);
+        dotsContainer.appendChild(dot);
+      });
+    }
+    function showSlide(n){
+      const slides = document.querySelectorAll(".slide");
+      const dots = document.querySelectorAll(".dot");
+      slideIndex = (n + slides.length) % slides.length;
+      slides.forEach(s=>s.classList.remove("active"));
+      dots.forEach(d=>d.classList.remove("active"));
+      slides[slideIndex].classList.add("active");
+      dots[slideIndex].classList.add("active");
+    }
+    function nextSlide(){ showSlide(slideIndex+1); }
+    setInterval(nextSlide,4000);
+
+    // Gallery
+    function generateGallery(){
+      const grid = document.getElementById("galleryGrid");
+      allPortraits.forEach(p=>{
+        const item = document.createElement("div");
+        item.className = "gallery-item";
+        item.onclick = ()=>showPersonPage(p);
+        item.innerHTML = `<img src="${p.img}" class="gallery-image" alt="${p.name}"><div class="gallery-name">${p.name}</div>`;
+        grid.appendChild(item);
+      });
+    }
+
+    // Person Pages
+    function generatePersonPages(){
+      const container = document.getElementById("personPages");
+      allPortraits.forEach(p=>{
+        const page = document.createElement("div");
+        page.className = "person-page";
+        page.id = `person-${p.name.replace(/\s+/g,"-").toLowerCase()}`;
+        page.innerHTML = `<h1>${p.name}</h1><img src="${p.img}" class="person-img" alt="${p.name}"><button class="back-button" onclick="showGallery()">Back to Gallery</button>`;
+        container.appendChild(page);
+      });
+    }
+
+    function showPersonPage(p){
+      document.getElementById("hero").style.display="none";
+      document.getElementById("gallery").style.display="none";
+      document.querySelectorAll(".person-page").forEach(pg=>pg.classList.remove("active"));
+      document.getElementById(`person-${p.name.replace(/\s+/g,"-").toLowerCase()}`).classList.add("active");
+    }
+    function showGallery(){
+      document.getElementById("hero").style.display="block";
+      document.getElementById("gallery").style.display="block";
+      document.querySelectorAll(".person-page").forEach(pg=>pg.classList.remove("active"));
+    }
+
+    document.addEventListener("DOMContentLoaded",()=>{
+      generateHeroSlides();
+      generateGallery();
+      generatePersonPages();
+    });
+  </script>
+<!-- Gallery Section -->
+<section class="gallery-section" id="gallery">
+  <h2 class="section-title">PRIZE : </h2>
+   <h2 class="section-title">A5 Size: 500</h2>
+    <h2 class="section-title">A4 Size: 600</h2>
+</section>
+
+<!-- Contact Section -->
+<section class="contact-section" id="contact">
+  <h3 class="contact-title">For Orders & Inquiries</h3>
+  <div class="contact-info">
+    Email: <a href= "anithajanu2106@gmail.com" class="contact-email">anithajanu2106@gmail.com</a>
+  </div>
+  <div class="contact-info">
+    Phone: <a href="tel:+919876543210" class="contact-phone">+91 9600968316</a>
+  </div>
+</section>
+
+<style>
+  /* Gallery Styles */
+  .gallery-section {
+    padding: 60px 20px;
+    background-color: #121212;
+  }
+  .section-title {
+    text-align: center;
+    font-size: 32px;
+    font-weight: 700;
+    color: #FFFFFF;
+    margin-bottom: 30px;
+  }
+  .gallery-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+  }
+  .gallery-item {
+    cursor: pointer;
+    text-align: center;
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    border-radius: 12px;
+    overflow: hidden;
+    background-color: #2a2a2a;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.5);
+  }
+  .gallery-item:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.7);
+  }
+  .gallery-image {
+    width: 100%;
+    height: 250px;
+    object-fit: cover;
+    display: block;
+  }
+  .gallery-name {
+    font-weight: 600;
+    font-size: 16px;
+    color: #FFFFFF;
+    margin: 10px 0;
+  }
+
+  /* Contact Styles */
+  .contact-section {
+    padding: 60px 20px;
+    background-color: #121212;
+    text-align: center;
+  }
+  .contact-title {
+    font-size: 28px;
+    font-weight: 600;
+    color: #FFFFFF;
+    margin-bottom: 20px;
+  }
+  .contact-info {
+    font-size: 20px;
+    color: #FFFFFF;
+    margin-bottom: 15px;
+  }
+  .contact-email,
+  .contact-phone {
+    color: #C0C0C0;
+    text-decoration: underline;
+    cursor: pointer;
+    transition: color 0.3s ease;
+  }
+  .contact-email:hover,
+  .contact-phone:hover {
+    color: #FFFFFF;
+  }
+
+  /* Responsive adjustments */
+  @media (max-width: 768px) {
+    .gallery-image {
+      height: 200px;
+    }
+    .section-title {
+      font-size: 28px;
+    }
+  }
+  @media (max-width: 480px) {
+    .gallery-image {
+      height: 150px;
+    }
+    .section-title {
+      font-size: 24px;
+    }
+    .contact-title {
+      font-size: 24px;
+    }
+    .contact-info {
+      font-size: 18px;
+    }
+  }
+</style>
+</body>
+</html>
